@@ -1,0 +1,82 @@
+Your Mission
+Build a Star Wars Character Finder that combines everything you've learned: Suspense for loading states, Error Boundaries for error handling, and form handling for user input.
+
+Requirements
+A search form where users type a Star Wars character name
+
+Form validation: input must be at least 2 characters
+
+Fetch results from SWAPI: https://swapi.dev/api/people/?search={query}
+
+Show a loading state while fetching (use Suspense)
+
+Handle API errors gracefully with an Error Boundary
+
+Display character name, birth year, and homeworld
+
+Allow the user to search again after viewing results
+
+Starter Structure
+// Starter structure — fill in the implementation!
+
+function CharacterFinder() {
+  return (
+    <div>
+      {/* 1. Search form with validation */}
+      <SearchForm onSearch={handleSearch} />
+
+      {/* 2. Error boundary wraps suspense */}
+      <ErrorBoundary fallback={<ErrorMessage />}>
+        {/* 3. Suspense handles loading */}
+        <Suspense fallback={<LoadingSpinner />}>
+          {/* 4. Results read async data */}
+          <SearchResults promise={resultsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </div>
+  );
+}
+
+// SWAPI search endpoint:
+// https://swapi.dev/api/people/?search=luke
+// Returns: { results: [{ name, birth_year, homeworld }] }
+
+Live Demo
+Hints
+1
+Start by creating the search form with validation (useActionState or RHF)
+
+2
+Create a fetch function that returns a Promise for the SWAPI search endpoint
+
+3
+Wrap the results component in <Suspense> with a fallback spinner
+
+4
+Wrap the Suspense boundary in an <ErrorBoundary> to catch fetch failures
+
+5
+Use the use() hook in the results component to read the fetch promise
+
+6
+To test error handling, try searching for an empty string or disconnect your network
+
+Bonus Challenges
+If you finish early, try adding:
+
+startTransition to keep showing previous results while new ones load
+
+Homeworld resolution — the homeworld field is a URL, fetch and display the planet name
+
+Write a test using RTL that verifies the search + loading + results flow
+
+SWAPI Reference
+GET https://swapi.dev/api/people/?search=luke
+
+Response: {
+  results: [{
+    name: "Luke Skywalker",
+    birth_year: "19BBY",
+    homeworld: "https://swapi.dev/api/planets/1/"
+  }]
+}

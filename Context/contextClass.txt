@@ -1,0 +1,99 @@
+Testing with React Testing Library
+The Approach
+React Testing Library (RTL) encourages testing components from the user's perspective. Instead of checking internal state or component structure, you render the component, find elements the way a user would (by role, label, text), interact with them, and assert on the visible result.
+
+1. Rendering & Basic Queries
+// PATTERN: render() mounts the component into a virtual DOM
+// so you can query it just like a user would in a browser.
+
+import { render, screen } from '@testing-library/react';
+import Greeting from './Greeting';
+
+test('renders the greeting message', () => {
+  render(<Greeting name="Luke" />);
+
+  // screen.getByText finds elements by visible text
+  expect(screen.getByText('Hello, Luke!'))
+    .toBeInTheDocument();
+});
+2. Query by Role & Label
+// PATTERN: Query by role/label — the same way assistive tech
+// and real users find elements. Avoids brittle selectors.
+
+test('shows the search input and submit button', () => {
+  render(<SearchForm />);
+
+  // getByRole — finds by ARIA role (best practice)
+  const input = screen.getByRole('textbox', {
+    name: /search/i
+  });
+  const button = screen.getByRole('button', {
+    name: /submit/i
+  });
+
+  expect(input).toBeInTheDocument();
+  expect(button).toBeEnabled();
+});
+
+// Query priority (best → worst):
+// 1. getByRole     — accessible role + name
+// 2. getByLabelText — form fields by label
+// 3. getByText     — visible text content
+// 4. getByTestId   — last resort (data-testid)
+3. User Interactions
+// PATTERN: userEvent simulates real user interactions —
+// typing fires focus, keydown, input, keyup events just
+// like a real keyboard. More realistic than fireEvent.
+
+import userEvent from '@testing-library/user-event';
+
+test('searches for a character', async () => {
+  const user = userEvent.setup();
+  render(<CharacterSearch />);
+
+  const input = screen.getByRole('textbox', {
+    name: /search/i
+  });
+  const button = screen.getByRole('button', {
+    name: /search/i
+  });
+
+  // Type into the input — triggers all keyboard events
+  await user.type(input, 'Luke');
+  // Click the button — triggers pointer + click events
+  await user.click(button);
+
+  // waitFor retries until the assertion passes (async)
+  await waitFor(() => {
+    expect(screen.getByText('Luke Skywalker'))
+      .toBeInTheDocument();
+  });
+});
+4. Async Testing
+// PATTERN: findBy* queries wait for elements to appear —
+// perfect for testing loading states and async data.
+
+import { render, screen } from '@testing-library/react';
+
+test('shows loading then data', async () => {
+  render(<CharacterList />);
+
+  // Initially shows loading
+  expect(screen.getByText(/loading/i))
+    .toBeInTheDocument();
+
+  // findByText waits up to 1000ms (configurable)
+  const character = await screen.findByText(
+    'Luke Skywalker'
+  );
+  expect(character).toBeInTheDocument();
+
+  // Loading should be gone
+  expect(screen.queryByText(/loading/i))
+    .not.toBeInTheDocument();
+});
+
+// Query variants:
+// getBy*   — throws if not found (sync)
+// queryBy* — returns null if not found (sync)
+// findBy*  — waits and retries (async)
